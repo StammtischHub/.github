@@ -50,9 +50,10 @@ Für jedes (nicht archivierte) Repo der Organisation:
 1. **Anlegen** – Labels aus `labels.json`, die im Repo fehlen
 2. **Aktualisieren** – Farbe, Beschreibung oder Schreibweise, wenn sie abweichen
 3. **Umbenennen** – ein altes Label, das unter `aliases` steht, wird in das neue umbenannt. Issues und PRs behalten es dadurch.
-4. **Löschen** – nur mit `--prune`: Labels, die nicht in `labels.json` stehen. Sie verschwinden damit auch von allen Issues und PRs.
+4. **Zusammenführen** – gibt es das neue Label schon (oder mehrere Aliase gleichzeitig), bekommen alle Issues und PRs mit dem alten Label das neue. Danach wird das alte Label gelöscht.
+5. **Löschen** – nur mit `--prune`: Labels, die weder in `labels.json` noch unter `aliases` stehen. Sie verschwinden damit auch von allen Issues und PRs.
 
-Ohne `--prune` werden keine Labels gelöscht. Das Skript kann beliebig oft ausgeführt werden.
+Außer Alias-Labels (nach dem Zusammenführen) werden ohne `--prune` keine Labels gelöscht. Das Skript kann beliebig oft ausgeführt werden.
 
 ## labels.json
 
@@ -72,7 +73,7 @@ Ohne `--prune` werden keine Labels gelöscht. Das Skript kann beliebig oft ausge
 | `name` | ja | Name des Labels (max. 50 Zeichen) |
 | `color` | ja | Hex-Farbe ohne `#`, z. B. `d73a4a` |
 | `description` | nein | Beschreibung (max. 100 Zeichen) |
-| `aliases` | nein | Alte Namen, die in dieses Label umbenannt werden sollen |
+| `aliases` | nein | Alte Namen, die in dieses Label umbenannt bzw. zusammengeführt werden sollen |
 
 ### Labels aus einem Repo übernehmen
 

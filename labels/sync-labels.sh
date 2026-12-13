@@ -8,6 +8,8 @@
 #   - fehlende Labels werden angelegt
 #   - vorhandene Labels mit abweichender Farbe/Beschreibung werden aktualisiert
 #   - alte Labels können über "aliases" umbenannt werden (Issues behalten sie)
+#   - existiert das Ziel-Label schon, werden Alias-Labels zusammengeführt:
+#     Issues/PRs bekommen das neue Label, danach wird das alte gelöscht
 #   - Labels, die nicht in labels.json stehen, werden nur mit --prune gelöscht
 #
 # Benötigt: gh (GitHub CLI, angemeldet) und jq.
@@ -106,13 +108,14 @@ load_labels() {
       name,
       color: (.color | ltrimstr("#") | ascii_downcase),
       description: (.description // ""),
-      aliases: (.aliases // [])
+      aliases: ((.aliases // []) | map(ascii_downcase)
+                 | to_entries | unique_by(.value) | sort_by(.key) | map(.value))
     })' "$LABELS_FILE")
 }
 
 # ---------------------------------------------------------------------------
 # Plan für ein Repo berechnen: eine JSON-Zeile pro Aktion
-#   create | update | rename | delete | ok
+#   create | update | rename | merge | delete | extra | ok
 # ---------------------------------------------------------------------------
 plan_repo() {
   local existing="$1"
@@ -121,32 +124,33 @@ plan_repo() {
     ($ex | map({key: (.name | norm), value: .}) | from_entries) as $exmap
     | ($de | map(.name | norm)) as $wanted
     | reduce $de[] as $d ({actions: [], used: []};
-        ($exmap[$d.name | norm]) as $cur
+        . as $state
+        | ($exmap[$d.name | norm]) as $cur
+        # vorhandene Alias-Labels, die nicht selbst gewünscht oder schon verbraucht sind
+        | [ $d.aliases[] as $a
+            | select(($wanted | any(.[]; . == $a)) | not)
+            | select(($state.used | any(.[]; . == $a)) | not)
+            | $exmap[$a] | select(. != null) ] as $als
+        | ([ $als[] | {action: "merge", from: .name, name: $d.name} ]) as $merges
         | if $cur then
             if $cur.name != $d.name
                or ($cur.color | norm) != $d.color
                or ($cur.description // "") != $d.description
             then .actions += [{action: "update", from: $cur.name, name: $d.name,
-                               color: $d.color, description: $d.description,
-                               old_color: ($cur.color | norm), old_description: ($cur.description // "")}]
+                               color: $d.color, description: $d.description}]
             else .actions += [{action: "ok", name: $d.name}]
             end
+            | .actions += $merges
             | .used += [$d.name | norm]
+          elif ($als | length) > 0 then
+            .actions += [{action: "rename", from: $als[0].name, name: $d.name,
+                          color: $d.color, description: $d.description}]
+            | .actions += $merges[1:]
           else
-            . as $state
-            | ([ $d.aliases[] | norm as $a
-                 | select(($wanted | any(.[]; . == $a)) | not)
-                 | select(($state.used | any(.[]; . == $a)) | not)
-                 | $exmap[$a] | select(. != null) ] | first) as $alias
-            | if $alias then
-                .actions += [{action: "rename", from: $alias.name, name: $d.name,
-                              color: $d.color, description: $d.description}]
-                | .used += [$alias.name | norm]
-              else
-                .actions += [{action: "create", name: $d.name,
-                              color: $d.color, description: $d.description}]
-              end
-          end)
+            .actions += [{action: "create", name: $d.name,
+                          color: $d.color, description: $d.description}]
+          end
+        | .used += [ $als[] | .name | norm ])
     | . as $state
     | $state.actions[],
       ( $ex[]
@@ -157,13 +161,29 @@ plan_repo() {
   '
 }
 
+# Nummern aller Issues und PRs (offen und geschlossen) mit einem Label
+issues_with_label() {
+  local full="$1" label="$2" encoded
+  encoded=$(jq -rn --arg s "$label" '$s | @uri')
+  gh api --paginate "repos/$full/issues?state=all&per_page=100&labels=$encoded" --jq '.[].number'
+}
+
+# Alias-Label in ein bestehendes Label überführen und danach löschen
+merge_label() {
+  local full="$1" from="$2" to="$3" numbers="$4" num
+  for num in $numbers; do
+    gh api -X POST "repos/$full/issues/$num/labels" -f "labels[]=$to" >/dev/null || return 1
+  done
+  gh label delete "$from" -R "$full" --yes >/dev/null
+}
+
 # ---------------------------------------------------------------------------
 # Ein Repo synchronisieren
 # ---------------------------------------------------------------------------
 sync_repo() {
   local repo="$1"
   local full="$ORG/$repo"
-  local existing line action name from color desc prefix
+  local existing line action name from color desc prefix numbers count
 
   echo
   echo "==> $full"
@@ -219,6 +239,19 @@ sync_repo() {
           RENAMED=$((RENAMED + 1))
         else
           echo "    ✗ Umbenennen von '$from' fehlgeschlagen"; ERRORS=$((ERRORS + 1))
+        fi
+        ;;
+      merge)
+        if ! numbers=$(issues_with_label "$full" "$from" 2>&1); then
+          echo "    ✗ Issues mit '$from' konnten nicht gelesen werden: $numbers"; ERRORS=$((ERRORS + 1))
+          continue
+        fi
+        count=$(printf '%s' "$numbers" | grep -c . || true)
+        echo "    ${prefix}⇢ $from → $name ($count Issues/PRs umhängen, danach '$from' löschen)"
+        if [ "$DRY_RUN" = true ] || merge_label "$full" "$from" "$name" "$numbers"; then
+          MERGED=$((MERGED + 1))
+        else
+          echo "    ✗ Zusammenführen von '$from' fehlgeschlagen ('$from' wurde nicht gelöscht)"; ERRORS=$((ERRORS + 1))
         fi
         ;;
       delete)
@@ -283,14 +316,14 @@ echo "Repos:        $(wc -l <<<"$REPOS" | tr -d ' ')"
 [ "$DRY_RUN" = true ] && echo "Modus:        DRY RUN – es wird nichts geändert"
 [ "$PRUNE" = true ] && echo "Prune:        aktiv – Labels, die nicht in der Datei stehen, werden gelöscht"
 
-CREATED=0; UPDATED=0; RENAMED=0; DELETED=0; UNCHANGED=0; EXTRA=0; ERRORS=0
+CREATED=0; UPDATED=0; RENAMED=0; MERGED=0; DELETED=0; UNCHANGED=0; EXTRA=0; ERRORS=0
 
 while IFS= read -r repo; do
   [ -n "$repo" ] && sync_repo "$repo"
 done <<<"$REPOS"
 
 echo
-echo "Fertig: $CREATED angelegt, $UPDATED aktualisiert, $RENAMED umbenannt, $DELETED gelöscht, $UNCHANGED unverändert."
+echo "Fertig: $CREATED angelegt, $UPDATED aktualisiert, $RENAMED umbenannt, $MERGED zusammengeführt, $DELETED gelöscht, $UNCHANGED unverändert."
 [ "$EXTRA" -gt 0 ] && echo "$EXTRA zusätzliche Labels wurden nicht angefasst (mit --prune löschen)."
 if [ "$ERRORS" -gt 0 ]; then
   echo "$ERRORS Fehler aufgetreten." >&2
