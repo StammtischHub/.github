@@ -2,7 +2,7 @@
 name: ✨ Feature Request
 about: Eine neue Funktion oder Verbesserung vorschlagen
 title: ""
-labels: ["feature", "needs refinement"]
+labels: ["feature", "needs refinement 🔎"]
 type: feature
 ---
 
