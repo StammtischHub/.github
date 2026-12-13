@@ -2,7 +2,7 @@
 name: 🐛 Bug Report
 about: Einen Fehler melden, damit wir ihn beheben können
 title: ""
-labels: ["bug"]
+labels: ["bug 🐛"]
 type: bug
 ---
 

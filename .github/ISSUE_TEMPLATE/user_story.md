@@ -2,7 +2,7 @@
 name: 📖 User Story
 about: Eine Anforderung aus Nutzerperspektive beschreiben
 title: ""
-labels: ["user story", "needs refinement"]
+labels: ["user story", "needs refinement 🔎"]
 type: user story
 ---
 
