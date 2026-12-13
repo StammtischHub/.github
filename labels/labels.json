@@ -4,7 +4,8 @@
     "color": "b60205",
     "description": "A major update of a dependency or changes which are breaking",
     "aliases": [
-      "major update"
+      "major update",
+      "breaking changes"
     ]
   },
   {
@@ -25,7 +26,8 @@
     "color": "0075ca",
     "description": "Improvements or additions to documentation",
     "aliases": [
-      "documentation"
+      "documentation",
+      "docs"
     ]
   },
   {
@@ -38,7 +40,8 @@
     "color": "0e8a16",
     "description": "New feature or improvement",
     "aliases": [
-      "enhancement"
+      "enhancement",
+      "idea"
     ]
   },
   {
