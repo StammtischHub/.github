@@ -2,8 +2,8 @@
 name: 🚀 Epic
 about: Großes übergeordnetes Arbeitspaket, das mehrere Features/Stories umfasst
 title: ""
-labels: epic
-type: Epic
+labels: ["epic"]
+type: epic
 ---
 
 ## Ziel

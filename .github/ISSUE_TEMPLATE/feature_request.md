@@ -2,8 +2,8 @@
 name: ✨ Feature Request
 about: Eine neue Funktion oder Verbesserung vorschlagen
 title: ""
-labels: feature
-type: Feature
+labels: ["feature", "needs refinement"]
+type: feature
 ---
 
 ## Zusammenfassung
@@ -11,12 +11,6 @@ type: Feature
 
 ## Problem / Motivation
 <!-- Welches Problem löst dieses Feature? Warum wird es benötigt? -->
-
-## Akzeptanzkriterien
-<!-- Was muss erfüllt sein, damit das Feature als "fertig" gilt? -->
-- [ ]
-- [ ]
-- [ ]
 
 ## Zusätzlicher Kontext
 <!-- Mockups, Referenzen, Links oder weitere Informationen. -->
