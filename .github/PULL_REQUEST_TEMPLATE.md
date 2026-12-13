@@ -1,15 +1,13 @@
+Closes #
+
 ## Beschreibung
 <!-- Eine klare Beschreibung der Änderungen in diesem PR -->
 
 ## Zusätzliche Informationen
 <!-- Zusätzliche Informationen für den Reviewer -->
-
-## Zusammenhängende Issues
-<!-- Verlinke zugehörige Issues. -->
-Closes #
+<!-- Zusammenhängende Issues, Screenshots, etc. -->
 
 ## Checkliste
 
-- [ ] Dokumentation wurde entsprechend aktualisiert
+- [ ] Dokumentation wurde aktualisiert
 - [ ] Tests wurden hinzugefügt, sofern erforderlich
-- [ ] Folge-Issue wurde erstellt, sofern erforderlich
