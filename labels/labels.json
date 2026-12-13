@@ -1,0 +1,62 @@
+[
+  {
+    "name": "breaking changes 💥",
+    "color": "b60205",
+    "description": "A major update of a dependency or changes which are breaking",
+    "aliases": [
+      "major update"
+    ]
+  },
+  {
+    "name": "bug 🐛",
+    "color": "b60200",
+    "description": "Something isn't working",
+    "aliases": [
+      "bug"
+    ]
+  },
+  {
+    "name": "ci",
+    "color": "d93f0b",
+    "description": "Something regarding github workflows or actions"
+  },
+  {
+    "name": "docs 📚",
+    "color": "0075ca",
+    "description": "Improvements or additions to documentation",
+    "aliases": [
+      "documentation"
+    ]
+  },
+  {
+    "name": "epic",
+    "color": "5319e7",
+    "description": "Superior issue with multiple sub-issues"
+  },
+  {
+    "name": "feature",
+    "color": "0e8a16",
+    "description": "New feature or improvement",
+    "aliases": [
+      "enhancement"
+    ]
+  },
+  {
+    "name": "needs refinement 🔎",
+    "color": "86b6e3",
+    "description": "Issue or PR must be viewed and dicsussed by the team",
+    "aliases": [
+      "needs refinement"
+    ]
+  },
+  {
+    "name": "renovate",
+    "color": "5319e7",
+    "description": "PR or issue made by renovate"
+  },
+  {
+    "name": "user story",
+    "color": "0052cc",
+    "description": "New User Story"
+  }
+]
