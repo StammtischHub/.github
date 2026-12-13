@@ -4,7 +4,7 @@ Closes #
 <!-- Eine klare Beschreibung der Änderungen in diesem PR -->
 
 ## Zusätzliche Informationen
-<!-- Zusätzliche Informationen für den Reviewer --> 
+<!-- Zusätzliche Informationen für den Reviewer -->
 <!-- Zusammenhängende Issues, Screenshots, etc. -->
 
 ## Checkliste
